@@ -296,16 +296,16 @@ template-select-aifirst: &template-select-aifirst
   proxies: *template-proxies-aifirst
 
 # 模板-节点筛选规则
-FilterLow: &FilterLow "\\[0\\.\\d+\\]|0\\.\\d+([倍xX])"
-FilterHigh: &FilterHigh "\\[(2\\.[0-9]*[1-9]\\d*|[3-9](\\.\\d+)?|[1-9]\\d+(\\.\\d+)?)\\]|(2\\.[0-9]*[1-9]\\d*|[3-9](\\.\\d+)?|[1-9]\\d+(\\.\\d+)?)([倍xX])"
-FilterHK: &FilterHK "^(?=.*(?i)(港|🇭🇰|HK|Hong|HKG))(?!.*(5倍|5x|三毛\\|2x专线-香港-[123])).*$"
-FilterSG: &FilterSG "^(?=.*(?i)(坡|狮城|🇸🇬|SG|Sing|SIN|XSP))(?!.*(5倍|5x)).*$"
-FilterJP: &FilterJP "^(?=.*(?i)(日|东京|大阪|埼玉|🇯🇵|JP|Japan|NRT|HND|KIX|CTS|FUK))(?!.*(尼日利亚|5倍|5x)).*$"
-FilterKR: &FilterKR "^(?=.*(?i)(韩|🇰🇷|韓|首尔|南朝鲜|KR|KOR|Korea|South))(?!.*(5倍|5x)).*$"
-FilterUS: &FilterUS "^(?=.*(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|🇺🇸|US|USA|JFK|SJC|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD|United States))(?!.*(5倍|5x)).*$"
-FilterTW: &FilterTW "^(?=.*(?i)(台|新北|彰化|🇹🇼|TW|tai|TPE|TSA|KHH|Taiwan))(?!.*(5倍|5x)).*$"
-FilterUK: &FilterUK "^(?=.*(?i)(英|英国|UK|大不列颠|伦敦|Kingdom))(?!.*(5倍|5x)).*$"
-FilterAI_NotGood: &FilterAI_NotGood "^(?=.*(?i)(美国GIA1|美国凤凰城|美国洛杉矶|一元))(?!.*(5倍|5x)).*$"
+MatchRule_Low: &MatchRule_Low "(?i)(?:\\[\\s*0\\.\\d+\\s*(?:倍|倍率|x)?\\s*\\]|\\b0\\.\\d+\\s*(?:倍|倍率|x))"
+MatchRule_High: &MatchRule_High "(?i)(?:\\[\\s*(?:3\\.(?!0+$)\\d+|[4-9](?:\\.\\d+)?|[1-9]\\d+(?:\\.\\d+)?)\\s*(?:倍|倍率|x)?\\s*\\]|\\b(?:3\\.(?!0+$)\\d+|[4-9](?:\\.\\d+)?|[1-9]\\d+(?:\\.\\d+)?)\\s*(?:倍|倍率|x))"
+MatchRule_HK: &MatchRule_HK "(?i)(港|🇭🇰|HK|Hong|HKG)"
+MatchRule_SG: &MatchRule_SG "(?i)(坡|狮城|🇸🇬|SG|Sing|SIN|XSP)"
+MatchRule_JP: &MatchRule_JP "^(?=.*(?i)(日|东京|大阪|埼玉|🇯🇵|JP|Japan|NRT|HND|KIX|CTS|FUK))(?!.*尼日利亚).*$"
+MatchRule_KR: &MatchRule_KR "(?i)(韩|🇰🇷|韓|首尔|南朝鲜|KR|KOR|Korea|South)"
+MatchRule_US: &MatchRule_US "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|🇺🇸|US|USA|JFK|SJC|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD|United States)"
+MatchRule_TW: &MatchRule_TW "(?i)(台|新北|彰化|🇹🇼|TW|tai|TPE|TSA|KHH|Taiwan)"
+MatchRule_UK: &MatchRule_UK "(?i)(英|英国|UK|大不列颠|伦敦|Kingdom)"
+MatchRule_AI: &MatchRule_AI "(?i)(美国B|美国无痕B|美国D|美国三网|美国极限优化|美国洛杉矶|美国圣克拉拉)"
 
 proxy-groups:
   - name: 🤖国外AI
@@ -367,68 +367,67 @@ proxy-groups:
 
   - name: 🤖AI故转
     <<: *template-fallback-all # 关键改造：改用主备模式，只要主节点存活绝不换IP，消除Cloudflare盾死循环与报错
-    filter: *FilterUS
-    exclude-filter: *FilterAI_NotGood # 排除不可用的AI节点，使用fallback后一般无需手动打地鼠排除
+    filter: *MatchRule_AI
 
   - name: 🇭🇰香港智能
     <<: *template-smart-all
-    filter: *FilterHK
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_HK
+    exclude-filter: *MatchRule_High
 
   - name: 🇭🇰⚠️香港故转
     <<: *template-fallback-all
-    filter: *FilterHK
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_HK
+    exclude-filter: *MatchRule_High
 
   - name: 🇨🇳台湾智能
     <<: *template-smart-all
-    filter: *FilterTW
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_TW
+    exclude-filter: *MatchRule_High
 
   - name: 🇨🇳⚠️台湾故转
     <<: *template-fallback-all
-    filter: *FilterTW
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_TW
+    exclude-filter: *MatchRule_High
 
   - name: 🇸🇬狮城智能
     <<: *template-smart-all
-    filter: *FilterSG
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_SG
+    exclude-filter: *MatchRule_High
 
   - name: 🇸🇬⚠️狮城故转
     <<: *template-fallback-all
-    filter: *FilterSG
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_SG
+    exclude-filter: *MatchRule_High
 
   - name: 🇯🇵日本智能
     <<: *template-smart-all
-    filter: *FilterJP
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_JP
+    exclude-filter: *MatchRule_High
 
   - name: 🇯🇵⚠️日本故转
     <<: *template-fallback-all
-    filter: *FilterJP
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_JP
+    exclude-filter: *MatchRule_High
 
   - name: 🇺🇲美国智能
     <<: *template-smart-all
-    filter: *FilterUS
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_US
+    exclude-filter: *MatchRule_High
 
   - name: 🇺🇲⚠️美国故转
     <<: *template-fallback-all
-    filter: *FilterUS
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_US
+    exclude-filter: *MatchRule_High
 
   - name: 🇰🇷韩国智能
     <<: *template-smart-all
-    filter: *FilterKR
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_KR
+    exclude-filter: *MatchRule_High
 
   - name: 🇰🇷⚠️韩国故转
     <<: *template-fallback-all
-    filter: *FilterKR
-    exclude-filter: *FilterHigh
+    filter: *MatchRule_KR
+    exclude-filter: *MatchRule_High
 
 # =============================================
 #                  规则提供者
