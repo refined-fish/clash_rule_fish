@@ -41,6 +41,54 @@ payload:
   #################### 科研网站，不允许代理访问
   - DOMAIN,ncbi.nlm.nih.gov
   - DOMAIN-SUFFIX,crossref.org
+  - # 1. NCBI / NIH 全系（覆盖 PubMed, PMC OA, PubTator3, LitSense2, LitVar2, ClinVar, dbSNP, ClinicalTrials, NCI, OpenFDA 关联等）
+  - DOMAIN-SUFFIX,nih.gov
+  - DOMAIN-SUFFIX,clinicaltrials.gov
+  - DOMAIN-SUFFIX,cancer.gov
+  - DOMAIN-SUFFIX,fda.gov
+    # 2. 欧洲生信中心与核心文献图谱（Europe PMC, OLS4, ChEMBL, UniProt, Semantic Scholar 等）
+  - DOMAIN-SUFFIX,ebi.ac.uk
+  - DOMAIN-SUFFIX,uniprot.org
+  - DOMAIN-SUFFIX,semanticscholar.org
+  - DOMAIN-SUFFIX,opencitations.net
+  - DOMAIN-SUFFIX,orcid.org
+  - DOMAIN-SUFFIX,figshare.com
+    # 3. BioThings 基因/变异/药物/疾病四大核心接口
+  - DOMAIN-SUFFIX,mygene.info
+  - DOMAIN-SUFFIX,myvariant.info
+  - DOMAIN-SUFFIX,mychem.info
+  - DOMAIN-SUFFIX,mydisease.info
+    # 4. 表达谱、互作通路与富集分析（生信与实验设计高频）
+  - DOMAIN-SUFFIX,proteinatlas.org
+  - DOMAIN-SUFFIX,gtexportal.org
+  - DOMAIN-SUFFIX,string-db.org
+  - DOMAIN-SUFFIX,reactome.org
+  - DOMAIN-SUFFIX,kegg.jp
+  - DOMAIN-SUFFIX,wikipathways.org
+    # g:Profiler (biit.cs.ut.ee)
+  - DOMAIN-SUFFIX,cs.ut.ee
+    # Enrichr (maayanlab.cloud / amp.pharm.mssm.edu)
+  - DOMAIN-SUFFIX,mssm.edu
+  - DOMAIN-SUFFIX,maayanlab.cloud
+  - DOMAIN-SUFFIX,cellosaurus.org
+  - DOMAIN-SUFFIX,expasy.org
+    # 5. 肿瘤基因组、变异致病性与药物基因组学
+    # gnomAD
+  - DOMAIN-SUFFIX,broadinstitute.org
+    # ClinGen 全系
+  - DOMAIN-SUFFIX,clinicalgenome.org
+  - DOMAIN-SUFFIX,civicdb.org
+  - DOMAIN-SUFFIX,cbioportal.org
+  - DOMAIN-SUFFIX,cancerhotspots.org
+  - DOMAIN-SUFFIX,opentargets.org
+  - DOMAIN-SUFFIX,dgidb.org
+  - DOMAIN-SUFFIX,cpicpgx.org
+  - DOMAIN-SUFFIX,pharmgkb.org
+  - DOMAIN-SUFFIX,pharmacodb.com
+  - DOMAIN-SUFFIX,monarchinitiative.org
+    # HPO
+  - DOMAIN-SUFFIX,jax.org
+  - DOMAIN-SUFFIX,thegencc.org
 
   #################### AI中转站
   - DOMAIN,ai.303580.xyz # Breeze的API中转站CF加速域名，直连可以获得更快的速度
