@@ -47,6 +47,7 @@ payload:
   - DOMAIN-SUFFIX,cancer.gov
   - DOMAIN-SUFFIX,fda.gov
     # 2. 欧洲生信中心与核心文献图谱（Europe PMC, OLS4, ChEMBL, UniProt, Semantic Scholar 等）
+  - DOMAIN,pmc-oa-opendata.s3.amazonaws.com
   - DOMAIN-SUFFIX,ebi.ac.uk
   - DOMAIN-SUFFIX,uniprot.org
   - DOMAIN-SUFFIX,semanticscholar.org
