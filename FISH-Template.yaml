@@ -112,8 +112,8 @@ dns:
     # fakeip规则列表，按照命中频率、优先级和包含关系进行排序
     - GEOSITE,private,real-ip # 私有网络，直接返回真实IP，防止访问局域网设备进入内核处理
     - GEOSITE,google,fake-ip # 谷歌部分域名有中国业务，被包含到cn中直连，出现商店下载问题，须指明Fakeip引导进入内核匹配规则
+    - GEOSITE,microsoft,fake-ip # 微软部分域名有下载业务，被包含到category-game-platforms-download中直连，出现下载慢问题，须指明Fakeip引导进入内核匹配规则
     - RULE-SET,🪜Proxy-FISH,fake-ip # 个人收集的代理域名，包含GeoSite未分类或分类到cn的零散域名
-    #- GEOSITE,category-ads-all,real-ip # 广告域名，交给redirect-host模块返回空结果，有误杀概率
     - GEOSITE,tracker,real-ip # tracker，包括pt
     - GEOSITE,apple,real-ip # 苹果域名，配合双WAN分流可以避免长链接耗电问题
     - GEOSITE,category-game-platforms-download,real-ip # 各类游戏平台下载域名，包括steam下载
