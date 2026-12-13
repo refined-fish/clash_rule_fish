@@ -367,18 +367,22 @@ proxy-groups:
   - name: 🌏亚太智能
     <<: *template-smart-all
     filter: *MatchRule_Asia
+    exclude-filter: *MatchRule_High
 
   - name: 🇭🇰香港智能
     <<: *template-smart-all
     filter: *MatchRule_HK
+    exclude-filter: *MatchRule_High
 
   - name: 🇨🇳台湾智能
     <<: *template-smart-all
     filter: *MatchRule_TW
+    exclude-filter: *MatchRule_High
 
   - name: 🇺🇲美国智能
     <<: *template-smart-all
     filter: *MatchRule_US
+    exclude-filter: *MatchRule_High
 
 # =============================================
 #                  规则提供者
