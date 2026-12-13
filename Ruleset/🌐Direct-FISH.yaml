@@ -41,7 +41,7 @@ payload:
   #################### 科研网站，不允许代理访问
   - DOMAIN,ncbi.nlm.nih.gov
   - DOMAIN-SUFFIX,crossref.org
-  - # 1. NCBI / NIH 全系（覆盖 PubMed, PMC OA, PubTator3, LitSense2, LitVar2, ClinVar, dbSNP, ClinicalTrials, NCI, OpenFDA 关联等）
+  # 1. NCBI / NIH 全系（覆盖 PubMed, PMC OA, PubTator3, LitSense2, LitVar2, ClinVar, dbSNP, ClinicalTrials, NCI, OpenFDA 关联等）
   - DOMAIN-SUFFIX,nih.gov
   - DOMAIN-SUFFIX,clinicaltrials.gov
   - DOMAIN-SUFFIX,cancer.gov

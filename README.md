@@ -47,7 +47,7 @@ mihomo 支持为代理组设置icon字段来让显示更漂亮直观，此处收
     ```yaml
     proxy-providers:
       provider1:
-        <<: *proxy-providers-general  # 引用上文的yaml锚点
+        <<: *template-providers  # 引用上文的yaml锚点
         url: "这里填写你的订阅地址"
         override:  #可选，覆写设置，不需要可以删除
           additional-prefix: "provider1|"  # 可选，写下的内容会原封不动添加到这个订阅节点的名字前面以方便区分，不需要可以删除这一行
@@ -86,7 +86,7 @@ mihomo 支持为代理组设置icon字段来让显示更漂亮直观，此处收
           # 只匹配替换一次（否则全文匹配全部替换）
           sub_filter_once on;
           # 替换内容，有多个订阅可以自己复制多个替换
-          sub_filter '##__provider__占位1' 'provider1:\n    <<: *proxy-providers-general\n    override:\n      additional-prefix: "自定义前缀|"\n    url: "此处填写你的订阅链接"\n    path: ./providers/proxy/proxy-provider1.yaml';
+          sub_filter '##__provider__占位1' 'provider1:\n    <<: *template-providers\n    override:\n      additional-prefix: "自定义前缀|"\n    url: "此处填写你的订阅链接"\n    path: ./providers/proxy/proxy-provider1.yaml';
         }
       }
       ```

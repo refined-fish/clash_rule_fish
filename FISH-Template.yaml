@@ -15,13 +15,12 @@ bind-address: "*" # 绑定地址，仅允许其他设备通过这个地址访问
 lan-allowed-ips: # 允许连接的客户端IP，默认允许全部
   - 0.0.0.0/0
   - ::/0
-lan-disallowed-ips: # 禁止连接的 IP 地址段，黑名单优先级高于白名单，默认值为空
-  - ~
+lan-disallowed-ips: [] # 禁止连接的 IP 地址段，黑名单优先级高于白名单，默认值为空，空列表标准写法为 []
 ## 用户验证
-authentication: # http(s)/socks/mixed 的用户验证，格式："user1:pass1"，不写则禁止全部用户
-  - ~
+authentication: [] # http(s)/socks/mixed 的用户验证，格式："user1:pass1"，不写则禁止全部用户
 skip-auth-prefixes: # 白名单，允许跳过用户验证的IP
-  - ~
+  - 127.0.0.1/8
+  - ::1/128
 ## 其他设置
 mode: rule # 运行模式，rule（规则）/ global（全局）/ direct（直连）
 log-level: warning # 内核日志级别
@@ -42,6 +41,7 @@ external-ui-url: "https://v6.gh-proxy.org/https://github.com/Zephyruso/zashboard
 profile:
   store-selected: true # 缓存 API面板 对策略组的选择
   store-fake-ip: true # 缓存 fakeip 映射表
+  #smart-collector-size: 100 # Smart内核开启collectdata时的数据收集文件大小上限(MB)
 # -------- Smart配置 --------
 # 使用非smart内核时这些配置会被忽略，不会引起报错
 lgbm-auto-update: true # 启用模型自动更新
@@ -112,10 +112,10 @@ dns:
     # fakeip规则列表，按照命中频率、优先级和包含关系进行排序
     - GEOSITE,private,real-ip # 私有网络，直接返回真实IP，防止访问局域网设备进入内核处理
     - GEOSITE,google,fake-ip # 谷歌部分域名有中国业务，被包含到cn中直连，出现商店下载问题，须指明Fakeip引导进入内核匹配规则
-    - GEOSITE,microsoft,fake-ip # 微软部分域名有下载业务，被包含到category-game-platforms-download中直连，出现下载慢问题，须指明Fakeip引导进入内核匹配规则
+    - GEOSITE,microsoft,fake-ip # 微软部分域名有下载业务，被包含到cn中直连，出现下载慢问题，须指明Fakeip引导进入内核匹配规则
     - RULE-SET,🪜Proxy-FISH,fake-ip # 个人收集的代理域名，包含GeoSite未分类或分类到cn的零散域名
     - GEOSITE,tracker,real-ip # tracker，包括pt
-    - GEOSITE,apple,real-ip # 苹果域名，配合双WAN分流可以避免长链接耗电问题
+    - GEOSITE,apple-cn,real-ip # 苹果域名，配合双WAN分流可以避免长链接耗电问题
     - GEOSITE,category-game-platforms-download,real-ip # 各类游戏平台下载域名，包括steam下载
     - GEOSITE,category-proxy-tunnels,real-ip # 包括Tailscale在内的P2P打洞服务域名
     - RULE-SET,🌐Direct-FISH,real-ip # 个人收集的直连域名，包含GeoSite未分类或分类到非cn的零散域名
@@ -149,7 +149,7 @@ sniffer: # 嗅探，获取SNI中的域名，使mihomo能够反解未经自己DNS
   enable: true # 启用sniffer，mihomo的DNS不在第一级时必须启用，在第一级时可以覆盖少量不带域名的请求
 #  force-dns-mapping: true # 对redir-host类型识别的流量进行强制嗅探，fakeip模式下可以不用开
 #  parse-pure-ip: true # 对所有未获取到域名的流量进行强制嗅探
-  override-destination: true # 是否使用嗅探结果作为实际访问，默认为 true，解决多CDN优选问题（此处设为false以保留本地hosts和各类CDN优选IP）
+  override-destination: true # 是否使用嗅探结果作为实际访问，默认为 true，解决多CDN优选问题（此处设为false则会保留本地hosts和各类CDN优选IP）
   sniff: # 需要嗅探的协议类型，仅支持 HTTP/TLS/QUIC
     TLS: # TLS协议
       ports: # 端口白名单，只针对下列端口嗅探
@@ -174,7 +174,7 @@ sniffer: # 嗅探，获取SNI中的域名，使mihomo能够反解未经自己DNS
 # =============================================
 #                  入站端口
 # =============================================
-mixed-port: 7890 # HTTP+Socks4混合，Win下的系统代理端口
+mixed-port: 7890 # HTTP(S) + SOCKS4/4a/5混合接口，Win下的系统代理端口
 socks-port: 1080 # Socks5，代理端口
 port: 8080 # HTTP，代理端口
 redir-port: 7891 # 非linux无效，redir 透明代理端口
@@ -211,6 +211,12 @@ template-providers: &template-providers
   proxy: 🌐默认直连 # http类型更新时使用的代理组，不建议设置代理，如果你的订阅需要代理才能订阅，那先有鸡还是先有蛋？
   size-limit: 0 # 文件大小限制，0为不限制
   exclude-filter: "(?i)官网|每月|到期|https://|剩余|重置" # 排除的节点名称
+  health-check: # 【必加】代理集合必须自带健康检查，策略组才能感知节点存活与基础延迟
+    enable: true
+    url: https://cp.cloudflare.com/generate_204 # 换用CF防部分劣质机场劫持gstatic测速作弊
+    interval: 300
+    timeout: 3000
+    lazy: true
   #filter: "(?i)美国" # 过滤的节点名称
 
 proxy-providers:
@@ -223,50 +229,36 @@ proxy-providers:
 #                   代理组
 # =============================================
 # 模板-不同代理组
-template-proxies-all: &template-proxies-all [🇭🇰香港智能, 🇭🇰⚠️香港故转, 🇨🇳台湾智能, 🇨🇳⚠️台湾故转, 🇸🇬狮城智能, 🇸🇬⚠️狮城故转, 🇯🇵日本智能, 🇯🇵⚠️日本故转, 🇺🇲美国智能, 🇺🇲⚠️美国故转, 🇰🇷韩国智能, 🇰🇷⚠️韩国故转, 🖐️手动切换]
+template-proxies-default: &template-proxies-default [🌏亚太智能, 🖐️手动切换, 🇺🇲美国智能, DIRECT]
 
-template-proxies-fallback: &template-proxies-fallback [🇭🇰⚠️香港故转, 🇨🇳⚠️台湾故转, 🇸🇬⚠️狮城故转, 🇯🇵⚠️日本故转, 🇺🇲⚠️美国故转, 🇰🇷⚠️韩国故转, 🖐️手动切换]
+template-proxies-proxyfirst: &template-proxies-proxyfirst [🪜默认代理, 🖐️手动切换, 🤖AI故转, 🇭🇰香港智能, 🇨🇳台湾智能, 🇺🇲美国智能, DIRECT]
 
-template-proxies-proxyfirst: &template-proxies-proxyfirst [🪜默认代理, 🖐️手动切换, 🤖AI故转, 🇭🇰香港智能, 🇭🇰⚠️香港故转, 🇨🇳台湾智能, 🇨🇳⚠️台湾故转, 🇸🇬狮城智能, 🇸🇬⚠️狮城故转, 🇯🇵日本智能, 🇯🇵⚠️日本故转, 🇺🇲美国智能, 🇺🇲⚠️美国故转, 🇰🇷韩国智能, 🇰🇷⚠️韩国故转, DIRECT]
+template-proxies-directfirst: &template-proxies-directfirst [DIRECT, 🪜默认代理, 🖐️手动切换, 🤖AI故转, 🇭🇰香港智能, 🇨🇳台湾智能, 🇺🇲美国智能]
 
-template-proxies-directfirst: &template-proxies-directfirst [DIRECT, 🪜默认代理, 🖐️手动切换, 🤖AI故转, 🇭🇰香港智能, 🇭🇰⚠️香港故转, 🇨🇳台湾智能, 🇨🇳⚠️台湾故转, 🇸🇬狮城智能, 🇸🇬⚠️狮城故转, 🇯🇵日本智能, 🇯🇵⚠️日本故转, 🇺🇲美国智能, 🇺🇲⚠️美国故转, 🇰🇷韩国智能, 🇰🇷⚠️韩国故转]
+template-proxies-aifirst: &template-proxies-aifirst [🤖AI故转, 🪜默认代理, 🖐️手动切换, 🇭🇰香港智能, 🇨🇳台湾智能, 🇺🇲美国智能, DIRECT]
 
-template-proxies-aifirst: &template-proxies-aifirst [🤖AI故转, 🪜默认代理, 🖐️手动切换, 🇭🇰香港智能, 🇭🇰⚠️香港故转, 🇨🇳台湾智能, 🇨🇳⚠️台湾故转, 🇸🇬狮城智能, 🇸🇬⚠️狮城故转, 🇯🇵日本智能, 🇯🇵⚠️日本故转, 🇺🇲美国智能, 🇺🇲⚠️美国故转, 🇰🇷韩国智能, 🇰🇷⚠️韩国故转, DIRECT]
-
-# 模板-Smart策略组-引入全部节点
+# 模板-Smart策略组-引入全部节点-后续只需附加筛选规则
 template-smart-all: &template-smart-all
   type: smart
-  url: https://www.gstatic.com/generate_204
+  url: https://cp.cloudflare.com/generate_204
   interval: 180 # 健康检查间隔，单位秒（调优为180s平稳省流）
-  tolerance: 35 # 延迟容忍度，单位ms（从原先迟钝的150ms调至35ms，让优质低延迟节点敏锐胜出）
+  tolerance: 50 # 延迟容忍度，单位ms
   lazy: true # 未选中当前组时不进行测试，会导致面板中不手动测试看不见延迟
   timeout: 2500 # 健康检查超时，单位ms（从5000ms降低至2500ms，加速故障识别）
   max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查（从5次降至2次，减少卡顿时间）
   empty-fallback: REJECT # 当组为空时的回退proxy，默认为COMPATIBLE等效DIRECT
-  strategy: sticky-sessions # 负载均衡策略round-robin轮询，sticky-sessions粘性会话（默认）
-  #policy-priority: "优:0.75;中:1.0;差:1.35" # 策略优先级配置：得分=RTT*权重因子，< 1：降低延迟权重（提高优先级）；> 1：增加延迟权重（降低优先级），默认权重为1，多个用分号间隔
+  policy-priority: "^优-:1.25;^中-:1.0;^差-:0.75" # 得分=分数x权重因子，分值越高越优先，默认为1
   uselightgbm: true # 启用 LightGBM 模型预测（结合正向加权与紧凑容差，发挥多维特征智能优选）
-  sample-rate: 1 # 数据采样率（0-1），具体作用暂时未知
+  collectdata: false # 本地收集连接指标用于自训练Model.bin（日常使用建议关闭，减少磁盘读写与内存开销）
+  sample-rate: 1 # 开启 collectdata 本地采集训练数据时的采样率（0-1），collectdata为false时不生效
   #prefer-asn: true # 节点自动选择时，强制优先查询并基于节点的 ASN（自治系统编号）来进行决策，会导致本地解析，出现DNS泄露
   include-all: true # 引入所有代理集合，出站代理节点
 
-# 模板-fallback策略组-未引入节点
-template-fallback: &template-fallback
-  type: fallback
-  url: https://www.gstatic.com/generate_204
-  interval: 60 # 健康检查间隔
-  tolerance: 150 # 延迟容忍度，单位ms
-  lazy: true # 未选中当前组时不进行测试，会导致面板中不手动测试看不见延迟
-  timeout: 5000 # 健康检查超时，单位ms
-  max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查
-  empty-fallback: REJECT # 当组为空时的回退proxy，默认为COMPATIBLE等效DIRECT
-
-# 模板-fallback策略组-引入全部节点
+# 模板-fallback策略组-引入全部节点-后续只需附加筛选规则
 template-fallback-all: &template-fallback-all
   type: fallback
-  url: https://www.gstatic.com/generate_204
+  url: https://cp.cloudflare.com/generate_204
   interval: 60 # 健康检查间隔
-  tolerance: 150 # 延迟容忍度，单位ms
   lazy: true # 未选中当前组时不进行测试，会导致面板中不手动测试看不见延迟
   timeout: 5000 # 健康检查超时，单位ms
   max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查
@@ -274,17 +266,17 @@ template-fallback-all: &template-fallback-all
   include-all: true
 
 # 模板-urltest策略组-未引入节点
-template-urltest: &template-urltest
-  type: url-test
-  url: https://www.gstatic.com/generate_204
-  interval: 60 # 健康检查间隔
-  tolerance: 150 # 延迟容忍度，单位ms
-  lazy: true # 未选中当前组时不进行测试，会导致面板中不手动测试看不见延迟
-  timeout: 5000 # 健康检查超时，单位ms
-  max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查
-  empty-fallback: REJECT # 当组为空时的回退proxy，默认为COMPATIBLE等效DIRECT
+#template-urltest: &template-urltest
+  #type: url-test
+  #url: https://cp.cloudflare.com/generate_204
+  #interval: 60 # 健康检查间隔
+  #tolerance: 150 # 延迟容忍度，单位ms
+  #lazy: true # 未选中当前组时不进行测试，会导致面板中不手动测试看不见延迟
+  #timeout: 5000 # 健康检查超时，单位ms
+  #max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查
+  #empty-fallback: REJECT # 当组为空时的回退proxy，默认为COMPATIBLE等效DIRECT
 
-# 模板-select策略组-分别引入节点
+# 模板-select策略组-分别引入节点-后续只需附加筛选规则
 template-select-directfirst: &template-select-directfirst
   type: select
   proxies: *template-proxies-directfirst
@@ -298,28 +290,34 @@ template-select-aifirst: &template-select-aifirst
 # 模板-节点筛选规则
 MatchRule_Low: &MatchRule_Low "(?i)(?:\\[\\s*0\\.\\d+\\s*(?:倍|倍率|x)?\\s*\\]|\\b0\\.\\d+\\s*(?:倍|倍率|x))"
 MatchRule_High: &MatchRule_High "(?i)(?:\\[\\s*(?:3\\.(?!0+$)\\d+|[4-9](?:\\.\\d+)?|[1-9]\\d+(?:\\.\\d+)?)\\s*(?:倍|倍率|x)?\\s*\\]|\\b(?:3\\.(?!0+$)\\d+|[4-9](?:\\.\\d+)?|[1-9]\\d+(?:\\.\\d+)?)\\s*(?:倍|倍率|x))"
-MatchRule_HK: &MatchRule_HK "(?i)(港|🇭🇰|HK|Hong|HKG)"
-MatchRule_SG: &MatchRule_SG "(?i)(坡|狮城|🇸🇬|SG|Sing|SIN|XSP)"
-MatchRule_JP: &MatchRule_JP "^(?=.*(?i)(日|东京|大阪|埼玉|🇯🇵|JP|Japan|NRT|HND|KIX|CTS|FUK))(?!.*尼日利亚).*$"
-MatchRule_KR: &MatchRule_KR "(?i)(韩|🇰🇷|韓|首尔|南朝鲜|KR|KOR|Korea|South)"
-MatchRule_US: &MatchRule_US "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|🇺🇸|US|USA|JFK|SJC|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD|United States)"
-MatchRule_TW: &MatchRule_TW "(?i)(台|新北|彰化|🇹🇼|TW|tai|TPE|TSA|KHH|Taiwan)"
-MatchRule_UK: &MatchRule_UK "(?i)(英|英国|UK|大不列颠|伦敦|Kingdom)"
+MatchRule_Asia: &MatchRule_Asia "^(?!.*尼日).*(?i)(港|🇭🇰|Hong\\s*Kong|台|新北|彰化|🇹🇼|Taiwan|坡|狮城|🇸🇬|Singapore|日|东京|大阪|埼玉|🇯🇵|Japan|(?<![A-Za-z])(HK|HKG|Hong|TW|TPE|TSA|KHH|SG|SIN|Sing|XSP|JP|JPN|NRT|HND|KIX|CTS|FUK)(?![A-Za-z])).*$"
+MatchRule_HK: &MatchRule_HK "(?i)(港|🇭🇰|Hong\\s*Kong|(?<![A-Za-z])(HK|HKG|Hong)(?![A-Za-z]))"
+MatchRule_TW: &MatchRule_TW "(?i)(台|新北|彰化|🇹🇼|Taiwan|(?<![A-Za-z])(TW|TPE|TSA|KHH)(?![A-Za-z]))"
+MatchRule_SG: &MatchRule_SG "(?i)(坡|狮城|🇸🇬|Singapore|(?<![A-Za-z])(SG|SIN|Sing|XSP)(?![A-Za-z]))"
+MatchRule_JP: &MatchRule_JP "^(?!.*尼日).*(?i)(日|东京|大阪|埼玉|🇯🇵|Japan|(?<![A-Za-z])(JP|JPN|NRT|HND|KIX|CTS|FUK)(?![A-Za-z])).*$"
+MatchRule_KR: &MatchRule_KR "(?i)(韩|🇰🇷|韓|首尔|南朝鲜|Korea|(?<![A-Za-z])(KR|KOR|ICN)(?![A-Za-z]))"
+MatchRule_US: &MatchRule_US "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|🇺🇸|🇺🇲|United\\s*States|America|(?<![A-Za-z])(US|USA|JFK|SJC|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD)(?![A-Za-z]))"
+MatchRule_UK: &MatchRule_UK "(?i)(英|大不列颠|伦敦|🇬🇧|Britain|Kingdom|(?<![A-Za-z])(UK|GBR|LON|LHR)(?![A-Za-z]))"
 MatchRule_AI: &MatchRule_AI "(?i)(AI精选|美国D2|美国D3)"
 
 proxy-groups:
-  - name: 🤖国外AI
-    <<: *template-select-aifirst
-
-  - name: ✦谷歌AI
-    <<: *template-select-aifirst
-    icon: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Icons/Gemini.png
+############### 策略组 ################
+  - name: 🪜默认代理
+    type: select
+    proxies: *template-proxies-default
 
   - name: 🌐默认直连
     <<: *template-select-directfirst
 
   - name: 🐟漏网之鱼
     <<: *template-select-directfirst
+
+  - name: ✦谷歌AI
+    <<: *template-select-aifirst
+    icon: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Icons/Gemini.png
+
+  - name: 🤖国外AI
+    <<: *template-select-aifirst
 
   - name: 🧱GFW
     <<: *template-select-proxyfirst
@@ -357,77 +355,30 @@ proxy-groups:
     <<: *template-select-proxyfirst
     icon: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Icons/PT.png
 
+############### 节点组 ################
   - name: 🖐️手动切换
     type: select
     include-all: true # 引入所有代理集合，出站代理节点
 
-  - name: 🪜默认代理
-    <<: *template-fallback
-    proxies: *template-proxies-fallback
-
   - name: 🤖AI故转
-    <<: *template-fallback-all # 关键改造：改用主备模式，只要主节点存活绝不换IP，消除Cloudflare盾死循环与报错
+    <<: *template-fallback-all
     filter: *MatchRule_AI
+
+  - name: 🌏亚太智能
+    <<: *template-smart-all
+    filter: *MatchRule_Asia
 
   - name: 🇭🇰香港智能
     <<: *template-smart-all
     filter: *MatchRule_HK
-    exclude-filter: *MatchRule_High
-
-  - name: 🇭🇰⚠️香港故转
-    <<: *template-fallback-all
-    filter: *MatchRule_HK
-    exclude-filter: *MatchRule_High
 
   - name: 🇨🇳台湾智能
     <<: *template-smart-all
     filter: *MatchRule_TW
-    exclude-filter: *MatchRule_High
-
-  - name: 🇨🇳⚠️台湾故转
-    <<: *template-fallback-all
-    filter: *MatchRule_TW
-    exclude-filter: *MatchRule_High
-
-  - name: 🇸🇬狮城智能
-    <<: *template-smart-all
-    filter: *MatchRule_SG
-    exclude-filter: *MatchRule_High
-
-  - name: 🇸🇬⚠️狮城故转
-    <<: *template-fallback-all
-    filter: *MatchRule_SG
-    exclude-filter: *MatchRule_High
-
-  - name: 🇯🇵日本智能
-    <<: *template-smart-all
-    filter: *MatchRule_JP
-    exclude-filter: *MatchRule_High
-
-  - name: 🇯🇵⚠️日本故转
-    <<: *template-fallback-all
-    filter: *MatchRule_JP
-    exclude-filter: *MatchRule_High
 
   - name: 🇺🇲美国智能
     <<: *template-smart-all
     filter: *MatchRule_US
-    exclude-filter: *MatchRule_High
-
-  - name: 🇺🇲⚠️美国故转
-    <<: *template-fallback-all
-    filter: *MatchRule_US
-    exclude-filter: *MatchRule_High
-
-  - name: 🇰🇷韩国智能
-    <<: *template-smart-all
-    filter: *MatchRule_KR
-    exclude-filter: *MatchRule_High
-
-  - name: 🇰🇷⚠️韩国故转
-    <<: *template-fallback-all
-    filter: *MatchRule_KR
-    exclude-filter: *MatchRule_High
 
 # =============================================
 #                  规则提供者
@@ -468,14 +419,13 @@ rule-providers:
 # =============================================
 rules:
   # 禁用所有代理的QUIC，防止速度不佳和IP泄露，不包括国内网站
-  - AND,((DST-PORT,443),(NETWORK,UDP),(NOT,((GEOSITE,cn)))),REJECT # 禁用域名的QUIC，防止速度不佳和IP泄露
-  - AND,((DST-PORT,443),(NETWORK,UDP),(NOT,((GEOIP,cn)))),REJECT # 禁用IP的QUIC，防止速度不佳和IP泄露
+  - AND,((DST-PORT,443),(NETWORK,UDP),(OR,((GEOSITE,geolocation-!cn),(RULE-SET,🪜Proxy-FISH)))),REJECT
 
   # FISH自定义规则块
   - RULE-SET,🪜Proxy-FISH,🧱GFW # FISH自定义代理
   - RULE-SET,⬇️Download-FISH,🧱GFW # FISH自定义需代理的下载
   - RULE-SET,🌐Direct-FISH,🌐默认直连 # FISH自定义直连
-  - RULE-SET,🇺🇲FallBack-US-FISH,🇺🇲⚠️美国故转 # FISH自定义美国代理
+  - RULE-SET,🇺🇲FallBack-US-FISH,🇺🇲美国智能 # FISH自定义美国代理
 
   ## 代理规则块，按照使用频率/包含关系排序
   # telegram相关
@@ -498,6 +448,7 @@ rules:
   - GEOSITE,onedrive,☁️微软云盘 # 微软云盘，放于微软服务前是因为可能特定情况需要代理
   - GEOSITE,microsoft,Ⓜ️微软服务 # 微软服务，放于GFW后是因为github等在GFW中需要代理
   - GEOSITE,steam,⚙️Steam # Steam，默认直连，换区时修改此处，放于GFW之后是因创意工坊需始终代理
+  - GEOSITE,geolocation-!cn,🪜默认代理 # 让未墙但直连龟速的海外站点自动走 Smart 代理
   # 私有地址绕过块
   - GEOSITE,private,🌐默认直连 # 私有地址直连
   - GEOSITE,cn,🌐默认直连 # 中国域名
