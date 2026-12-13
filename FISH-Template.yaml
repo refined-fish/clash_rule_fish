@@ -9,13 +9,13 @@
 # =============================================
 #                  全局配置
 # =============================================
-## 允许局域网
-allow-lan: true # 允许局域网连接
+## 局域网链接设置
+allow-lan: true # 允许局域网连接总开关
 bind-address: "*" # 绑定地址，仅允许其他设备通过这个地址访问，*为绑定所有地址
-lan-allowed-ips: # 允许连接的客户端IP，默认允许全部
+lan-allowed-ips: # （白名单）允许连接的客户端IP，默认允许全部
   - 0.0.0.0/0
   - ::/0
-lan-disallowed-ips: [] # 禁止连接的 IP 地址段，黑名单优先级高于白名单，默认值为空，空列表标准写法为 []
+lan-disallowed-ips: [] # （黑名单）禁止连接的 IP 地址段，黑名单优先级高于白名单，默认值为空，空列表标准写法为 []
 ## 用户验证
 authentication: [] # http(s)/socks/mixed 的用户验证，格式："user1:pass1"，不写则禁止全部用户
 skip-auth-prefixes: # 白名单，允许跳过用户验证的IP
@@ -115,8 +115,8 @@ dns:
     - GEOSITE,microsoft,fake-ip # 微软部分域名有下载业务，被包含到cn中直连，出现下载慢问题，须指明Fakeip引导进入内核匹配规则
     - RULE-SET,🪜Proxy-FISH,fake-ip # 个人收集的代理域名，包含GeoSite未分类或分类到cn的零散域名
     - GEOSITE,tracker,real-ip # tracker，包括pt
-    - GEOSITE,apple-cn,real-ip # 苹果域名，配合双WAN分流可以避免长链接耗电问题
-    - GEOSITE,category-game-platforms-download,real-ip # 各类游戏平台下载域名，包括steam下载
+    - GEOSITE,apple-cn,real-ip # 苹果中国域名，配合双WAN分流可以避免长链接耗电问题
+    - GEOSITE,category-game-platforms-download,real-ip # 各类游戏平台下载域名，包括steam、Xbox等下载
     - GEOSITE,category-proxy-tunnels,real-ip # 包括Tailscale在内的P2P打洞服务域名
     - RULE-SET,🌐Direct-FISH,real-ip # 个人收集的直连域名，包含GeoSite未分类或分类到非cn的零散域名
     - GEOSITE,cn,real-ip # 中国域名
@@ -149,7 +149,7 @@ sniffer: # 嗅探，获取SNI中的域名，使mihomo能够反解未经自己DNS
   enable: true # 启用sniffer，mihomo的DNS不在第一级时必须启用，在第一级时可以覆盖少量不带域名的请求
 #  force-dns-mapping: true # 对redir-host类型识别的流量进行强制嗅探，fakeip模式下可以不用开
 #  parse-pure-ip: true # 对所有未获取到域名的流量进行强制嗅探
-  override-destination: true # 是否使用嗅探结果作为实际访问，默认为 true，解决多CDN优选问题（此处设为false则会保留本地hosts和各类CDN优选IP）
+  override-destination: true # 是否使用嗅探结果作为实际访问，默认为 true，解决多CDN优选问题（若设为false则会保留本地hosts和各类CDN优选IP）
   sniff: # 需要嗅探的协议类型，仅支持 HTTP/TLS/QUIC
     TLS: # TLS协议
       ports: # 端口白名单，只针对下列端口嗅探
