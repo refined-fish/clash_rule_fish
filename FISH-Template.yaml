@@ -310,7 +310,7 @@ proxy-groups:
     <<: *template-select-directfirst
 
   - name: 🐟漏网之鱼
-    <<: *template-select-directfirst
+    <<: *template-select-proxyfirst
 
   - name: ✦谷歌AI
     <<: *template-select-aifirst
@@ -452,7 +452,6 @@ rules:
   - GEOSITE,onedrive,☁️微软云盘 # 微软云盘，放于微软服务前是因为可能特定情况需要代理
   - GEOSITE,microsoft,Ⓜ️微软服务 # 微软服务，放于GFW后是因为github等在GFW中需要代理
   - GEOSITE,steam,⚙️Steam # Steam，默认直连，换区时修改此处，放于GFW之后是因创意工坊需始终代理
-  - GEOSITE,geolocation-!cn,🪜默认代理 # 让未墙但直连龟速的海外站点自动走 Smart 代理
   # 私有地址绕过块
   - GEOSITE,private,🌐默认直连 # 私有地址直连
   - GEOSITE,cn,🌐默认直连 # 中国域名
