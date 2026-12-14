@@ -310,7 +310,7 @@ proxy-groups:
     <<: *template-select-directfirst
 
   - name: 🐟漏网之鱼
-    <<: *template-select-proxyfirst
+    <<: *template-select-directfirst
 
   - name: ✦谷歌AI
     <<: *template-select-aifirst
