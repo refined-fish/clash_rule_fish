@@ -229,7 +229,7 @@ proxy-providers:
 #                   代理组
 # =============================================
 # 模板-不同代理组
-template-proxies-default: &template-proxies-default [🌏亚太智能, 🖐️手动切换, 🇺🇲美国智能, DIRECT]
+template-proxies-default: &template-proxies-default [⚡️高速智能, 🖐️手动切换, 🇺🇲美国智能, DIRECT]
 
 template-proxies-proxyfirst: &template-proxies-proxyfirst [🪜默认代理, 🖐️手动切换, 🤖AI故转, 🇭🇰香港智能, 🇨🇳台湾智能, 🇺🇲美国智能, DIRECT]
 
@@ -298,7 +298,8 @@ MatchRule_JP: &MatchRule_JP "^(?!.*尼日).*(?i)(日|东京|大阪|埼玉|🇯�
 MatchRule_KR: &MatchRule_KR "(?i)(韩|🇰🇷|韓|首尔|南朝鲜|Korea|(?<![A-Za-z])(KR|KOR|ICN)(?![A-Za-z]))"
 MatchRule_US: &MatchRule_US "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|🇺🇸|🇺🇲|United\\s*States|America|(?<![A-Za-z])(US|USA|JFK|SJC|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD)(?![A-Za-z]))"
 MatchRule_UK: &MatchRule_UK "(?i)(英|大不列颠|伦敦|🇬🇧|Britain|Kingdom|(?<![A-Za-z])(UK|GBR|LON|LHR)(?![A-Za-z]))"
-MatchRule_AI: &MatchRule_AI "(?i)(AI精选|美国D2|美国D3|美国D4)"
+MatchRule_AI: &MatchRule_AI "(?i)(AI精选)"
+MatchRule_Speed: &MatchRule_Speed "(?i)(UP)"
 
 proxy-groups:
 ############### 策略组 ################
@@ -364,10 +365,9 @@ proxy-groups:
     <<: *template-fallback-all
     filter: *MatchRule_AI
 
-  - name: 🌏亚太智能
+  - name: ⚡️高速智能
     <<: *template-smart-all
-    filter: *MatchRule_Asia
-    exclude-filter: *MatchRule_High
+    filter: *MatchRule_Speed
 
   - name: 🇭🇰香港智能
     <<: *template-smart-all
