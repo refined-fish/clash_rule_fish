@@ -298,7 +298,7 @@ MatchRule_JP: &MatchRule_JP "^(?!.*尼日).*(?i)(日|东京|大阪|埼玉|🇯�
 MatchRule_KR: &MatchRule_KR "(?i)(韩|🇰🇷|韓|首尔|南朝鲜|Korea|(?<![A-Za-z])(KR|KOR|ICN)(?![A-Za-z]))"
 MatchRule_US: &MatchRule_US "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|🇺🇸|🇺🇲|United\\s*States|America|(?<![A-Za-z])(US|USA|JFK|SJC|LAX|ORD|ATL|DFW|SFO|MIA|SEA|IAD)(?![A-Za-z]))"
 MatchRule_UK: &MatchRule_UK "(?i)(英|大不列颠|伦敦|🇬🇧|Britain|Kingdom|(?<![A-Za-z])(UK|GBR|LON|LHR)(?![A-Za-z]))"
-MatchRule_AI: &MatchRule_AI "(?i)(AI精选)"
+MatchRule_AI: &MatchRule_AI "(?i)(AI精选|美国洛杉矶-2|美国洛杉矶-3|美国圣克拉拉)"
 MatchRule_Speed: &MatchRule_Speed "(?i)(UP)"
 
 proxy-groups:
