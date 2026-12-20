@@ -247,7 +247,7 @@ template-smart-all: &template-smart-all
   timeout: 2500 # 健康检查超时，单位ms（从5000ms降低至2500ms，加速故障识别）
   max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查（从5次降至2次，减少卡顿时间）
   empty-fallback: REJECT # 当组为空时的回退proxy，默认为COMPATIBLE等效DIRECT
-  policy-priority: "^优-:1.25;^中-:1.0;^差-:0.75" # 得分=分数x权重因子，分值越高越优先，默认为1
+  policy-priority: "^优|:1.25;^中|:1.0;^差|:0.75" # 得分=分数x权重因子，分值越高越优先，默认为1
   uselightgbm: true # 启用 LightGBM 模型预测（结合正向加权与紧凑容差，发挥多维特征智能优选）
   collectdata: false # 本地收集连接指标用于自训练Model.bin（日常使用建议关闭，减少磁盘读写与内存开销）
   sample-rate: 1 # 开启 collectdata 本地采集训练数据时的采样率（0-1），collectdata为false时不生效
