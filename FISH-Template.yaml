@@ -252,7 +252,11 @@ template-smart-all: &template-smart-all
   collectdata: false # 本地收集连接指标用于自训练Model.bin（日常使用建议关闭，减少磁盘读写与内存开销）
   sample-rate: 1 # 开启 collectdata 本地采集训练数据时的采样率（0-1），collectdata为false时不生效
   #prefer-asn: true # 节点自动选择时，强制优先查询并基于节点的 ASN（自治系统编号）来进行决策，会导致本地解析，出现DNS泄露
-  include-all: true # 引入所有代理集合，出站代理节点
+  #include-all: true # 引入所有代理集合，出站代理节点
+  use:
+    - provider2
+    - provider3
+    - provider4
 
 # 模板-fallback策略组-引入全部节点-后续只需附加筛选规则
 template-fallback-all: &template-fallback-all
@@ -263,7 +267,11 @@ template-fallback-all: &template-fallback-all
   timeout: 5000 # 健康检查超时，单位ms
   max-failed-times: 2 # 失败次数，超过则执行一次强制健康检查
   empty-fallback: REJECT # 当组为空时的回退proxy，默认为COMPATIBLE等效DIRECT
-  include-all: true
+  #include-all: true
+  use:
+    - provider2
+    - provider3
+    - provider4
 
 # 模板-urltest策略组-未引入节点
 #template-urltest: &template-urltest
@@ -359,10 +367,15 @@ proxy-groups:
 ############### 节点组 ################
   - name: 🖐️手动切换
     type: select
-    include-all: true # 引入所有代理集合，出站代理节点
+    #include-all: true # 引入所有代理集合，出站代理节点
+    use:
+      - provider2
+      - provider3
+      - provider4
 
   - name: 🤖AI故转
     <<: *template-fallback-all
+    include-all: true # 引入所有代理集合，出站代理节点
     filter: *MatchRule_AI
 
   - name: ⚡️高速智能
