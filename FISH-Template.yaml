@@ -436,7 +436,7 @@ rule-providers:
 # =============================================
 rules:
   # 禁用所有代理的QUIC，防止速度不佳和IP泄露，不包括国内网站
-  - AND,((DST-PORT,443),(NETWORK,UDP),(OR,((GEOSITE,geolocation-!cn),(RULE-SET,🪜Proxy-FISH)))),REJECT
+  - AND,((DST-PORT,443),(NETWORK,UDP),(OR,((GEOSITE,geolocation-!cn),(RULE-SET,🪜Proxy-FISH),(RULE-SET,⬇️Download-FISH)))),REJECT
 
   # FISH自定义规则块
   - RULE-SET,🪜Proxy-FISH,🧱GFW # FISH自定义代理
@@ -456,7 +456,7 @@ rules:
   - RULE-SET,🔐PT-Web-FISH,💊PT网站 # PT网页多用cloudFlare，污染严重故代理，需注意有的PT站网页域名也是tracker！
   - GEOSITE,tracker,🌐默认直连 # 需要放在PT-Web规则之后，PT tracker，必须直连，否则会代理上传下载
   # Gemini
-  - GEOSITE,google,✦谷歌AI # 谷歌服务，由于谷歌ai和谷歌服务本身绑定太深，难以切割代理，故统一代理
+  - GEOSITE,google,✦谷歌AI # 除去上方已匹配之外的谷歌服务，主要包括账号鉴权和AI相关服务
   # 其他AI相关
   - GEOSITE,category-ai-!cn,🤖国外AI # 国外AI服务
 

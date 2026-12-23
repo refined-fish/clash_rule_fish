@@ -1,5 +1,25 @@
 payload:
   ## 代理下载速度更快的列表
+
+  #################### 谷歌下载
+  - GEOSITE,golang  # 开发者/数据集分类
+  - GEOSITE,flutter  # 开发者/数据集分类
+  - GEOSITE,dart  # 开发者/数据集分类
+  - GEOSITE,kaggle  # 开发者/数据集分类
+  - DOMAIN-SUFFIX,storage.googleapis.com    # GCS 公开存储/模型权重/反重力安装包
+  - DOMAIN,dl.google.com                    # Chrome/SDK/官方软件下载
+  - DOMAIN,dl-ssl.google.com
+  - DOMAIN-SUFFIX,gcr.io                    # 容器镜像
+  - DOMAIN-SUFFIX,pkg.dev                   # Artifact Registry 制品库
+  - DOMAIN-SUFFIX,googlesource.com          # AOSP / Chromium 等 Git 源码
+  - DOMAIN-SUFFIX,ggpht.com                 # 图标/头像/应用截图静态资源 CDN
+  - DOMAIN-SUFFIX,gvt1.com                  # Play 下载 & Antigravity CLI 更新
+  - DOMAIN-SUFFIX,gvt2.com
+  - DOMAIN-SUFFIX,gvt3.com
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com       # Play 商店下载 CDN
+  - DOMAIN-SUFFIX,xn--ngstr-cn-8za9o.com    # Play 商店下载 CDN
+  - DOMAIN,drive.usercontent.google.com  # Google Drive 大文件
+
   #################### 下载服务商
   - GEOSITE,mega # Mega.nz下载服务商，提供云存储和文件共享服务，常用于大文件的分发和下载
 
