@@ -1,0 +1,3 @@
+payload:
+  - GEOSITE,google # 谷歌部分域名有中国业务，被包含到cn中直连，出现商店下载问题，须指明Fakeip引导进入内核匹配规则
+  - GEOSITE,microsoft # 微软部分域名有下载业务，被包含到cn、category-game-platforms-download中直连，出现下载慢问题，须指明Fakeip引导进入内核匹配规则

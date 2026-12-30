@@ -1,0 +1,6 @@
+payload:
+  - GEOSITE,tracker # tracker，包括pt
+  - GEOSITE,apple-cn # 苹果中国域名，配合双WAN分流可以避免长链接耗电问题
+  - GEOSITE,category-game-platforms-download # 各类游戏平台下载域名，包括steam、Xbox等下载
+  - GEOSITE,category-proxy-tunnels # 包括Tailscale在内的P2P打洞服务域名
+  - GEOSITE,cn # 中国域名

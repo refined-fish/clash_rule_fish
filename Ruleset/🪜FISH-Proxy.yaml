@@ -1,0 +1,108 @@
+payload:
+  #################### 下载代理（用于加速下载或者打通访问）
+  ## 谷歌下载
+  - GEOSITE,golang  # 开发者/数据集分类
+  - GEOSITE,flutter  # 开发者/数据集分类
+  - GEOSITE,dart  # 开发者/数据集分类
+  - GEOSITE,kaggle  # 开发者/数据集分类
+  - DOMAIN-SUFFIX,storage.googleapis.com    # GCS 公开存储/模型权重/反重力安装包
+  - DOMAIN,dl.google.com                    # Chrome/SDK/官方软件下载
+  - DOMAIN,dl-ssl.google.com
+  - DOMAIN-SUFFIX,gcr.io                    # 容器镜像
+  - DOMAIN-SUFFIX,pkg.dev                   # Artifact Registry 制品库
+  - DOMAIN-SUFFIX,googlesource.com          # AOSP / Chromium 等 Git 源码
+  - DOMAIN-SUFFIX,ggpht.com                 # 图标/头像/应用截图静态资源 CDN
+  - DOMAIN-SUFFIX,gvt1.com                  # Play 下载 & Antigravity CLI 更新
+  - DOMAIN-SUFFIX,gvt2.com
+  - DOMAIN-SUFFIX,gvt3.com
+  - DOMAIN-SUFFIX,xn--ngstr-lra8j.com       # Play 商店下载 CDN
+  - DOMAIN-SUFFIX,xn--ngstr-cn-8za9o.com    # Play 商店下载 CDN
+  - DOMAIN,drive.usercontent.google.com  # Google Drive 大文件
+  # 参考https://www.0z.gs/android/2077.html ， https://www.yetpage.com/archives/278
+  # 对于普通的谷歌服务来说，商店下载会用到的域名为
+  # services.googleapis.com / android.apis.google.com / android.clients.google.com
+  # play.googleapis.com / connectivitycheck.gstatic.com
+  # 以上域名属于GFW，使用起来自动代理，不会遇到问题
+  # 但是国内手机的谷歌服务普遍是魔改过的，使用的域名为 services.googleapis.cn ，其他域名都一样
+  # 这个域名和 connectivitycheck.gstatic.com 在GEO数据库中属于 cn分类，这会导致DNS使用国内解析，得到国内IP
+  # 而实际上这个国内站点是无法完全直连访问的，需要部分代理，这会导致如果开启了绕过大陆功能，这个国内IP无法代理
+  # 这会导致无法与下载服务器完成交互，无法完成下载，为了解决这个问题，必须将这两个域名交给代理远程解析
+  # 以获得海外IP来防止绕过大陆，所以不能使用geosite:cn来书写国内解析规则，否则这两个域名将返回国内地址
+  # 因此采用了geolocation-cn来替代，geolocation-cn包含了所有地理位置在中国的域名，但不包括谷歌在中国的域名
+  # 与此同时，需要将这两个域名写入代理规则，因为他们本来不属于GFW，会匹配到漏网之鱼
+  - DOMAIN,services.googleapis.cn # 谷歌服务中国镜像，存在于geosite:cn中
+  ## 云服务商
+  - GEOSITE,mega # Mega.nz下载服务商，提供云存储和文件共享服务，常用于大文件的分发和下载
+  ## 软件资源下载
+  - DOMAIN-SUFFIX,blob.core.windows.net # github artifact资源下载
+  ## openWRT源码
+  - DOMAIN,git.openwrt.org # openwrt源码库
+  - DOMAIN,sources.cdn.openwrt.org # openwrt源码库
+  - DOMAIN,mirror2.openwrt.org # openwrt源码库
+  - DOMAIN,www.lwfinger.com # openwrt工具链之一
+  - DOMAIN-SUFFIX,sourceware.org # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  - DOMAIN,ftpmirror.gnu.org # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  - DOMAIN,mirror.lyrahosting.com # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  - DOMAIN,ftp.nluug.nl # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  - DOMAIN,ftp.wayne.edu # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  - DOMAIN,mirror.cyberbits.eu # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  - DOMAIN,static.rust-lang.org # 代码托管服务器，包括大部分GNU工具链，编译openwrt会用到
+  ## 💻CodeSource，程序源码规则集，一般用于编译或下载程序资源/更新等
+  - GEOSITE,category-container # 各种容器服务
+  - GEOSITE,docker # docker容器服务
+  - GEOSITE,python # python服务，例如pip直连下载较慢
+  - DOMAIN,artifacts.bitwarden.com # bitwarden安装程序资源下载网址，不代理的话bitwarden安装过程要10+分钟
+  - DOMAIN,www.python.org # Python源码相关分发
+  - DOMAIN,cdn.kernel.org # Linux内核下载地址
+  - DOMAIN,cache.ruby-lang.org # ruby代码分发
+  - DOMAIN,git.codelinaro.org # codelinaro代码分发
+  - DOMAIN,mirror.csclub.uwaterloo.ca # 滑铁卢大学代码分发镜像加速
+  - DOMAIN,mirror.netcologne.de # 德国科隆电信公司分发服务器
+  - DOMAIN,www.busybox.net # busybox源码
+  - DOMAIN,repo.jellyfin.org # Jellyfin仓库，亚太地区的CDN，用于下载更新/插件等等
+  - DOMAIN,sgp1.mirror.jellyfin.org # Jellyfin仓库，亚太地区的CDN，用于下载更新/插件等等
+  - DOMAIN,deb.debian.org # debian仓库
+  - DOMAIN,launchpad.proxy.ustclug.org # launchpad仓库，提供Ubuntu和Debian的软件包和源代码
+  - DOMAIN,ftp.gwdg.de 
+  - DOMAIN,www.nic.funet.fi
+  ## 模拟器仓库
+  - DOMAIN,git.citron-emu.org # Citron模拟器源码仓库
+  - DOMAIN,git.ryujinx.app # Ryujinx模拟器源码仓库
+  - DOMAIN,git.eden-emu.dev # Eden模拟器源码仓库
+
+  #################### 网站代理（打通访问）
+  ## PT网站
+  - DOMAIN,kp.m-team.cc # 馒头，国内访问较慢，代理提高访问体验
+  ## Moviepilot
+  - DOMAIN,wiki.movie-pilot.org # Moviepilot的文档
+  ## HomeAssistant
+  - DOMAIN,basemaps.cartocdn.com # 地图的CDN，不代理加载缓慢，其原始服务已被GFW包含
+  - DOMAIN-SUFFIX,home-assistant.io # 社区，论坛等，不代理加载缓慢
+  ## openWRT
+  - DOMAIN-SUFFIX,openwrt.ai # 在线固件定制-kiddin9
+  - DOMAIN,openwrt.org # openwrt官网
+  ## 微软
+  - DOMAIN,learn.microsoft.com # 微软文档，包含了Windows、Azure等微软产品的文档，国内经常打不开
+  ## 机场
+  - DOMAIN-SUFFIX,coo.wiki # COO机场
+  - DOMAIN-SUFFIX,xn--4gq62f52gdss.ink # 一元机场
+  - DOMAIN-SUFFIX,paoluz.link # 跑路云
+  - DOMAIN-SUFFIX,xn--mes358aby2apfg.com # 赔钱机场
+  - DOMAIN,api.lcodex.cc # 钧澈AI-API中转站
+  ## 论坛
+  - DOMAIN-SUFFIX,v2rayssr.com # V2RaySSR综合网，禁止大陆IP访问，内有一些教程交流贴
+  ## 游戏网站
+  - DOMAIN-SUFFIX,thunderstore.io # mod下载站，steam游戏mod下载站
+  - DOMAIN-SUFFIX,pegasus-frontend.org # 天马G主页
+  - DOMAIN-SUFFIX,prodkeys.net # NS密钥下载
+  - DOMAIN-SUFFIX,switch618.com # 知名游戏破解站Switch618
+  - DOMAIN,v3.stardew.info # 星露谷物语在线编辑器
+  - DOMAIN-SUFFIX,simcitybuildit.com # 模拟城市天际线-ipad版，可以直连但是卡顿，代理提高访问体验
+  ## Porn
+  - GEOSITE,category-porn # X网站，包含大量图片视频等大文件，直连访问缓慢经常失败
+  - DOMAIN-SUFFIX,zodgame.xyz # ZodGame论坛，主营i社游戏，国内可访问但较慢
+  - DOMAIN-SUFFIX,ecchi100.com # 里番在线
+  - DOMAIN,www.acgkkk.com # ACGUUU资源站
+  - DOMAIN,www.gtloli.eu.org # 哥特动漫王国
+  - DOMAIN-SUFFIX,zi0.cc # 梓澪的妙妙屋
+  - DOMAIN,hgamefree.info # H Game

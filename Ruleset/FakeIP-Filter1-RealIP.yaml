@@ -1,0 +1,2 @@
+payload:
+  - GEOSITE,private # 私有网络，直接返回真实IP，防止访问局域网设备进入内核处理

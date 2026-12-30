@@ -110,16 +110,11 @@ dns:
   fake-ip-filter-mode: rule # 工作模式，blacklist/whitelist/rule，黑名单下，filter内容将使用redir-host模式解析
   fake-ip-filter:
     # fakeip规则列表，按照命中频率、优先级和包含关系进行排序
-    - GEOSITE,private,real-ip # 私有网络，直接返回真实IP，防止访问局域网设备进入内核处理
-    - GEOSITE,google,fake-ip # 谷歌部分域名有中国业务，被包含到cn中直连，出现商店下载问题，须指明Fakeip引导进入内核匹配规则
-    - GEOSITE,microsoft,fake-ip # 微软部分域名有下载业务，被包含到cn中直连，出现下载慢问题，须指明Fakeip引导进入内核匹配规则
-    - RULE-SET,🪜Proxy-FISH,fake-ip # 个人收集的代理域名，包含GeoSite未分类或分类到cn的零散域名
-    - GEOSITE,tracker,real-ip # tracker，包括pt
-    - GEOSITE,apple-cn,real-ip # 苹果中国域名，配合双WAN分流可以避免长链接耗电问题
-    - GEOSITE,category-game-platforms-download,real-ip # 各类游戏平台下载域名，包括steam、Xbox等下载
-    - GEOSITE,category-proxy-tunnels,real-ip # 包括Tailscale在内的P2P打洞服务域名
-    - RULE-SET,🌐Direct-FISH,real-ip # 个人收集的直连域名，包含GeoSite未分类或分类到非cn的零散域名
-    - GEOSITE,cn,real-ip # 中国域名
+    - RULE-SET,🪜FISH-Proxy,fake-ip # 个人收集的代理域名，包含GeoSite未分类或分类到cn的零散域名
+    - RULE-SET,🌐FISH-Direct,real-ip # 个人收集的直连域名，包含GeoSite未分类或分类到非cn的零散域名
+    - RULE-SET,FakeIP-Filter1-RealIP,real-ip # 规则1-直连绕过
+    - RULE-SET,FakeIP-Filter2-FakeIP,fake-ip # 规则2-代理
+    - RULE-SET,FakeIP-Filter3-RealIP,real-ip # 规则3-直连绕过
     - MATCH,fake-ip # 因cn集较小，因此采用未匹配的全部fakeip
   #fake-ip-ttl: 600 # fakeip查询返回的TTL，非必要情况下请勿修改
   use-hosts: true # 查询配置文件中的 hosts，默认true
@@ -321,7 +316,7 @@ proxy-groups:
   - name: 🐟漏网之鱼
     <<: *template-select-directfirst
 
-  - name: ✦谷歌AI
+  - name: ✦谷歌服务
     <<: *template-select-aifirst
     icon: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Icons/Gemini.png
 
@@ -360,18 +355,10 @@ proxy-groups:
     <<: *template-select-directfirst
     icon: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Icons/Microsoft.png
 
-  - name: 💊PT网站
-    <<: *template-select-proxyfirst
-    icon: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Icons/PT.png
-
 ############### 节点组 ################
   - name: 🖐️手动切换
     type: select
-    #include-all: true # 引入所有代理集合，出站代理节点
-    use:
-      - provider2
-      - provider3
-      - provider4
+    include-all: true # 引入所有代理集合，出站代理节点
 
   - name: 🤖AI故转
     <<: *template-fallback-all
@@ -406,43 +393,53 @@ template-rule-providers: &template-rule-providers
   interval: 86400
 
 rule-providers:
-  🪜Proxy-FISH:
+  FakeIP-Filter1-RealIP:
     <<: *template-rule-providers
-    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🪜Proxy-FISH.yaml
-    path: ./providers/rule/rule-provider_🪜Proxy-FISH.yaml
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/FakeIP-Filter1-RealIP.yaml
+    path: ./providers/rule/rule-provider_FakeIP-Filter1-RealIP.yaml
 
-  🌐Direct-FISH:
+  FakeIP-Filter2-FakeIP:
     <<: *template-rule-providers
-    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🌐Direct-FISH.yaml
-    path: ./providers/rule/rule-provider_🌐Direct-FISH.yaml
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/FakeIP-Filter2-FakeIP.yaml
+    path: ./providers/rule/rule-provider_FakeIP-Filter2-FakeIP.yaml
 
-  ⬇️Download-FISH:
+  FakeIP-Filter3-RealIP:
     <<: *template-rule-providers
-    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/⬇️Download-FISH.yaml
-    path: ./providers/rule/rule-provider_⬇️Download-FISH.yaml
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/FakeIP-Filter3-RealIP.yaml
+    path: ./providers/rule/rule-provider_FakeIP-Filter3-RealIP.yaml
 
-  🔐PT-Web-FISH:
+  🇺🇲FISH-US:
     <<: *template-rule-providers
-    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🔐PT-Web-FISH.yaml
-    path: ./providers/rule/rule-provider_🔐PT-Web-FISH.yaml
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🇺🇲FISH-US.yaml
+    path: ./providers/rule/rule-provider_🇺🇲FISH-US.yaml
 
-  🇺🇲FallBack-US-FISH:
+  🇭🇰FISH-HK:
     <<: *template-rule-providers
-    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🇺🇲FallBack-US-FISH.yaml
-    path: ./providers/rule/rule-provider_🇺🇲FallBack-US-FISH.yaml
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🇭🇰FISH-HK.yaml
+    path: ./providers/rule/rule-provider_🇭🇰FISH-HK.yaml
+
+  🌐FISH-Direct:
+    <<: *template-rule-providers
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🌐FISH-Direct.yaml
+    path: ./providers/rule/rule-provider_🌐FISH-Direct.yaml
+
+  🪜FISH-Proxy:
+    <<: *template-rule-providers
+    url: https://raw.githubusercontent.com/refined-fish/clash_rule_fish/refs/heads/main/Ruleset/🪜FISH-Proxy.yaml
+    path: ./providers/rule/rule-provider_🪜FISH-Proxy.yaml
 
 # =============================================
 #                  路由规则
 # =============================================
 rules:
   # 禁用所有代理的QUIC，防止速度不佳和IP泄露，不包括国内网站
-  - AND,((DST-PORT,443),(NETWORK,UDP),(OR,((GEOSITE,geolocation-!cn),(RULE-SET,🪜Proxy-FISH),(RULE-SET,⬇️Download-FISH)))),REJECT
+  - AND,((DST-PORT,443),(NETWORK,UDP),(OR,((GEOSITE,geolocation-!cn),(RULE-SET,🪜FISH-Proxy)))),REJECT
 
   # FISH自定义规则块
-  - RULE-SET,🪜Proxy-FISH,🧱GFW # FISH自定义代理
-  - RULE-SET,⬇️Download-FISH,🧱GFW # FISH自定义需代理的下载
-  - RULE-SET,🌐Direct-FISH,🌐默认直连 # FISH自定义直连
-  - RULE-SET,🇺🇲FallBack-US-FISH,🇺🇲美国智能 # FISH自定义美国代理
+  - RULE-SET,🇺🇲FISH-US,🇺🇲美国智能 # FISH自定义美国代理
+  - RULE-SET,🇭🇰FISH-HK,🇭🇰香港智能 # FISH自定义香港代理
+  - RULE-SET,🪜FISH-Proxy,🧱GFW # FISH自定义代理
+  - RULE-SET,🌐FISH-Direct,🌐默认直连 # FISH自定义直连
 
   ## 代理规则块，按照使用频率/包含关系排序
   # telegram相关
@@ -453,10 +450,9 @@ rules:
   - GEOSITE,youtube,📹Youtube # Youtube服务
   - GEOSITE,bahamut,🪽巴哈姆特 # 巴哈姆特服务
   # 其他
-  - RULE-SET,🔐PT-Web-FISH,💊PT网站 # PT网页多用cloudFlare，污染严重故代理，需注意有的PT站网页域名也是tracker！
   - GEOSITE,tracker,🌐默认直连 # 需要放在PT-Web规则之后，PT tracker，必须直连，否则会代理上传下载
   # Gemini
-  - GEOSITE,google,✦谷歌AI # 除去上方已匹配之外的谷歌服务，主要包括账号鉴权和AI相关服务
+  - GEOSITE,google,✦谷歌服务 # 除去上方已匹配之外的谷歌服务，主要包括账号鉴权和AI相关服务
   # 其他AI相关
   - GEOSITE,category-ai-!cn,🤖国外AI # 国外AI服务
 
